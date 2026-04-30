@@ -1,4 +1,5 @@
 local shared = require 'shared.config'
+local ESX = exports["es_extended"]:getSharedObject()
 
 ---@param coords vector3
 ---@return number
@@ -45,38 +46,36 @@ end
 ---@param hall number
 ---@return boolean
 lib.callback.register('krs_cityhall:server:requestId', function(source, item, hall)
-    local player = exports.qbx_core:GetPlayer(source)
-    if not player then return false end
+    local xPlayer = ESX.GetPlayerFromId(source)
+    if not xPlayer then return false end
 
     local center = shared.cityhallpos[hall]
     if not center then
-        exports.qbx_core:Notify(source, 'cityhall not configured', 'error')
+        TriggerClientEvent('esx:showNotification', source, 'Cityhall not configured')
         return false
     end
 
     local license = center.licenses[item]
     if not license then
-        exports.qbx_core:Notify(source, 'License configuration missing', 'error')
+        TriggerClientEvent('esx:showNotification', source, 'License configuration missing')
         return false
     end
 
     local itemCount = exports.ox_inventory:Search(source, 'count', license.item)
 
     if itemCount and itemCount > 0 then
-        exports.qbx_core:Notify(source, 'You already own this license', 'error')
+        TriggerClientEvent('esx:showNotification', source, 'You already own this license')
         return false
     end
 
-    local success = player.Functions.RemoveMoney('cash', license.cost)
-
-    if not success then
-        exports.qbx_core:Notify(source, 'Not enough cash', 'error')
+    if xPlayer.getMoney() < license.cost then
+        TriggerClientEvent('esx:showNotification', source, 'Not enough cash')
         return false
     end
 
-    exports.qbx_idcard:CreateMetaLicense(source, license.item)
-
-    exports.qbx_core:Notify(source, ('You obtained: %s'):format(license.label), 'success')
+    xPlayer.removeMoney(license.cost)
+    exports.ox_inventory:AddItem(source, license.item, 1)
+    TriggerClientEvent('esx:showNotification', source, ('You obtained: %s'):format(license.label))
 
     return true
 end)
@@ -84,15 +83,14 @@ end)
 ---@param source number
 ---@param job string
 lib.callback.register('krs_cityhall:server:setJob', function(source, job)
-    local player = exports.qbx_core:GetPlayer(source)
-    if not player then return end
+    local xPlayer = ESX.GetPlayerFromId(source)
+    if not xPlayer then return end
 
     if not distanceCheck(source, job) then
         lib.print.warn(('Possible exploit attempt from %s'):format(source))
         return
     end
 
-    player.Functions.SetJob(job, 0)
-
-    exports.qbx_core:Notify(source, 'New job assigned!', 'success')
+    xPlayer.setJob(job, 0)
+    TriggerClientEvent('esx:showNotification', source, 'New job assigned!')
 end)
