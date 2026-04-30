@@ -2,24 +2,24 @@ fx_version 'cerulean'
 game 'gta5'
 lua54 'yes'
 name "krs_cityhall"
-description "React + Mantine"
-author "Krs Scripts - karos7804"
+description "React + Mantine – ESX-Legacy conversion"
+author "Krs Scripts – ESX port"
 version "1.0.0"
 
 shared_scripts {
   '@ox_lib/init.lua',
-  '@qbx_core/modules/lib.lua',
+  '@es_extended/imports.lua',
   "shared/**/*.lua"
 }
 
 client_scripts {
-  '@qbx_core/modules/playerdata.lua',
   "client/**/*.lua"
 }
 
 server_scripts {
   "server/**/*.lua",
 }
+
 ui_page "web/build/index.html"
 
 files {
